@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Athena</title>
+  <style>
+    :root {
+      --bg: #0c0f17;
+      --panel: #151b29;
+      --ink: #eef2ff;
+      --muted: #9aa5be;
+      --accent: #7dd3fc;
+      --border: #273249;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+      display: flex; flex-direction: column; align-items: center; padding: 20px; gap: 16px;
+    }
+    .stage {
+      width: 100%; max-width: 680px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .eyes { display: flex; gap: 44px; align-items: center; height: 96px; }
+    .eye {
+      width: 72px; height: 72px; border-radius: 22px; background: var(--accent);
+      box-shadow: 0 0 24px rgba(125, 211, 252, 0.45);
+      transition: transform 0.2s ease, border-radius 0.2s ease, background 0.2s ease, height 0.2s ease;
+    }
+    .mood-happy .eye { height: 26px; border-radius: 999px; transform: translateY(4px); background: #86efac; }
+    .mood-annoyed .eye { height: 24px; border-radius: 8px; background: #fca5a5; }
+    .mood-annoyed .eye.left { transform: rotate(12deg); }
+    .mood-annoyed .eye.right { transform: rotate(-12deg); }
+    .mood-focused .eye { height: 42px; border-radius: 10px; background: #93c5fd; }
+    .mood-teasing .eye.left { height: 22px; border-radius: 999px; background: #f9a8d4; }
+    .mood-teasing .eye.right { width: 64px; height: 64px; background: #f9a8d4; }
+    .mood-protective .eye { box-shadow: 0 0 28px rgba(251, 191, 36, 0.65); background: #fcd34d; }
+    .mood-tender .eye { border-radius: 999px; background: #fda4af; box-shadow: 0 0 26px rgba(253, 164, 175, 0.55); }
+    .meta { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); flex-wrap: wrap; justify-content: center; }
+    .pill { padding: 4px 10px; border-radius: 999px; background: #1e273b; color: var(--ink); border: 1px solid var(--border); }
+    button {
+      background: #25344f; color: var(--ink); border: 1px solid #3b5078;
+      border-radius: 10px; padding: 9px 14px; cursor: pointer; font-weight: 600;
+    }
+    button:hover { background: #314569; }
+    .chat {
+      width: 100%; max-width: 680px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .log {
+      height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px;
+    }
+    .msg { padding: 10px 14px; border-radius: 12px; max-width: 85%; line-height: 1.45; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: #26406b; }
+    .msg.athena { align-self: flex-start; background: #1d2538; border: 1px solid var(--border); }
+    .row { display: flex; gap: 8px; }
+    input {
+      flex: 1; background: #0f1420; color: var(--ink); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 14px; font-size: 15px;
+    }
+    .cfg { width: 100%; max-width: 680px; display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="cfg">
+    <input id="workerUrl" value="https://athena-brain.mohammadabduljalil00.workers.dev" placeholder="Worker URL" />
+    <button id="checkBtn" type="button">Check Status</button>
+    <button id="serialBtn" type="button">Connect ESP32</button>
+  </div>
+
+  <div class="stage mood-neutral" id="stage">
+    <div class="eyes">
+      <div class="eye left"></div>
+      <div class="eye right"></div>
+    </div>
+    <div class="meta">
+      <span class="pill" id="moodLabel">mood: neutral</span>
+      <span class="pill" id="statusLabel">tunnel: checking...</span>
+    </div>
+  </div>
+
+  <div class="chat">
+    <div class="log" id="log"></div>
+    <form class="row" id="chatForm">
+      <input id="msgInput" placeholder="Talk to Athena..." autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const moodLabel = document.getElementById("moodLabel");
+    const statusLabel = document.getElementById("statusLabel");
+    const log = document.getElementById("log");
+    const workerInput = document.getElementById("workerUrl");
+    const msgInput = document.getElementById("msgInput");
+    let serialWriter = null;
+
+    function setMood(mood = "neutral") {
+      stage.className = `stage mood-${mood}`;
+      moodLabel.textContent = `mood: ${mood}`;
+    }
+
+    function addMsg(role, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function checkStatus() {
+      const base = workerInput.value.trim().replace(/\/+$/, "");
+      try {
+        const res = await fetch(`${base}/status`);
+        const data = await res.json();
+        statusLabel.textContent = data.online ? "tunnel: online" : "tunnel: sleeping";
+      } catch {
+        statusLabel.textContent = "tunnel: unreachable";
+      }
+    }
+
+    async function sendToEsp32(mood) {
+      if (!serialWriter) return;
+      try {
+        await serialWriter.write(new TextEncoder().encode(`MOOD:${mood}\n`));
+      } catch {}
+    }
+
+    document.getElementById("checkBtn").addEventListener("click", checkStatus);
+
+    document.getElementById("serialBtn").addEventListener("click", async () => {
+      if (!("serial" in navigator)) {
+        addMsg("athena", "Web Serial needs Chrome or Edge on desktop.");
+        return;
+      }
+      const port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      serialWriter = port.writable.getWriter();
+      addMsg("athena", "ESP32 serial bridge connected.");
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = msgInput.value.trim();
+      if (!text) return;
+      msgInput.value = "";
+      addMsg("user", text);
+      setMood("focused");
+
+      const base = workerInput.value.trim().replace(/\/+$/, "");
+      try {
+        const res = await fetch(`${base}/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text }),
+        });
+        const data = await res.json();
+        const mood = data.mood || "neutral";
+        setMood(mood);
+        addMsg("athena", data.reply || "(no reply)");
+        await sendToEsp32(mood);
+      } catch (err) {
+        setMood("annoyed");
+        addMsg("athena", `Couldn't reach the cloud brain: ${err.message}`);
+      }
+    });
+
+    addMsg("athena", "Hey. Check my tunnel status up top, then tell me what you're building.");
+    checkStatus();
+  </script>
+</body>
+</html>
