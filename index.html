@@ -3,63 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Athena</title>
+  <title>Athena — Violet Edition</title>
   <style>
     :root {
-      --bg: #0c0f17;
-      --panel: #151b29;
-      --ink: #eef2ff;
-      --muted: #9aa5be;
-      --accent: #7dd3fc;
-      --border: #273249;
+      --bg: #0c0712;
+      --panel: #170f22;
+      --ink: #f6efff;
+      --muted: #b8a7cf;
+      --border: #33224a;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
-      display: flex; flex-direction: column; align-items: center; padding: 20px; gap: 16px;
+      display: flex; flex-direction: column; align-items: center; padding: 18px; gap: 14px;
     }
+    .cfg, .stage, .chat { width: 100%; max-width: 720px; }
+    .cfg { display: flex; gap: 8px; flex-wrap: wrap; }
     .stage {
-      width: 100%; max-width: 680px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 18px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px;
     }
-    .eyes { display: flex; gap: 44px; align-items: center; height: 96px; }
-    .eye {
-      width: 72px; height: 72px; border-radius: 22px; background: var(--accent);
-      box-shadow: 0 0 24px rgba(125, 211, 252, 0.45);
-      transition: transform 0.2s ease, border-radius 0.2s ease, background 0.2s ease, height 0.2s ease;
+    canvas#faceCanvas {
+      width: 512px; max-width: 100%; aspect-ratio: 128 / 70;
+      image-rendering: pixelated; image-rendering: crisp-edges;
+      border-radius: 12px; border: 2px solid #4a316b;
+      box-shadow: 0 10px 34px rgba(146, 184, 255, 0.16);
     }
-    .mood-happy .eye { height: 26px; border-radius: 999px; transform: translateY(4px); background: #86efac; }
-    .mood-annoyed .eye { height: 24px; border-radius: 8px; background: #fca5a5; }
-    .mood-annoyed .eye.left { transform: rotate(12deg); }
-    .mood-annoyed .eye.right { transform: rotate(-12deg); }
-    .mood-focused .eye { height: 42px; border-radius: 10px; background: #93c5fd; }
-    .mood-teasing .eye.left { height: 22px; border-radius: 999px; background: #f9a8d4; }
-    .mood-teasing .eye.right { width: 64px; height: 64px; background: #f9a8d4; }
-    .mood-protective .eye { box-shadow: 0 0 28px rgba(251, 191, 36, 0.65); background: #fcd34d; }
-    .mood-tender .eye { border-radius: 999px; background: #fda4af; box-shadow: 0 0 26px rgba(253, 164, 175, 0.55); }
-    .meta { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); flex-wrap: wrap; justify-content: center; }
-    .pill { padding: 4px 10px; border-radius: 999px; background: #1e273b; color: var(--ink); border: 1px solid var(--border); }
-    button {
-      background: #25344f; color: var(--ink); border: 1px solid #3b5078;
-      border-radius: 10px; padding: 9px 14px; cursor: pointer; font-weight: 600;
+    .meta { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; font-size: 13px; }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; background: #241736;
+      border: 1px solid var(--border); color: var(--muted);
     }
-    button:hover { background: #314569; }
     .chat {
-      width: 100%; max-width: 680px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
-    .log {
-      height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px;
-    }
-    .msg { padding: 10px 14px; border-radius: 12px; max-width: 85%; line-height: 1.45; white-space: pre-wrap; }
-    .msg.user { align-self: flex-end; background: #26406b; }
-    .msg.athena { align-self: flex-start; background: #1d2538; border: 1px solid var(--border); }
+    .log { height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .msg { padding: 10px 13px; border-radius: 12px; max-width: 85%; line-height: 1.45; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: #3b245c; }
+    .msg.athena { align-self: flex-start; background: #221633; border: 1px solid var(--border); }
     .row { display: flex; gap: 8px; }
     input {
-      flex: 1; background: #0f1420; color: var(--ink); border: 1px solid var(--border);
-      border-radius: 10px; padding: 11px 14px; font-size: 15px;
+      flex: 1; background: #100a18; color: var(--ink); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; font-size: 14px;
     }
-    .cfg { width: 100%; max-width: 680px; display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: #382257; color: var(--ink); border: 1px solid #634094;
+      border-radius: 10px; padding: 9px 13px; cursor: pointer; font-weight: 600;
+    }
+    button:hover { background: #4b2e75; }
   </style>
 </head>
 <body>
@@ -69,13 +61,10 @@
     <button id="serialBtn" type="button">Connect ESP32</button>
   </div>
 
-  <div class="stage mood-neutral" id="stage">
-    <div class="eyes">
-      <div class="eye left"></div>
-      <div class="eye right"></div>
-    </div>
+  <div class="stage">
+    <canvas id="faceCanvas" width="128" height="70"></canvas>
     <div class="meta">
-      <span class="pill" id="moodLabel">mood: neutral</span>
+      <span class="pill" id="moodLabel">mood: CALM (neutral)</span>
       <span class="pill" id="statusLabel">tunnel: checking...</span>
     </div>
   </div>
@@ -89,18 +78,291 @@
   </div>
 
   <script>
-    const stage = document.getElementById("stage");
+    // RGB565 -> CSS hex matching your C++ palette
+    function c565(v) {
+      const r = Math.round(((v >> 11) & 0x1f) * 255 / 31);
+      const g = Math.round(((v >> 5) & 0x3f) * 255 / 63);
+      const b = Math.round((v & 0x1f) * 255 / 31);
+      return `rgb(${r},${g},${b})`;
+    }
+    function lerp565(c1, c2, t) {
+      t = Math.max(0, Math.min(1, t));
+      const r1 = (c1 >> 11) & 0x1f, g1 = (c1 >> 5) & 0x3f, b1 = c1 & 0x1f;
+      const r2 = (c2 >> 11) & 0x1f, g2 = (c2 >> 5) & 0x3f, b2 = c2 & 0x1f;
+      const r = Math.round(r1 + (r2 - r1) * t);
+      const g = Math.round(g1 + (g2 - g1) * t);
+      const b = Math.round(b1 + (b2 - b1) * t);
+      return (r << 11) | (g << 5) | b;
+    }
+    function grad3(c1, c2, c3, t) {
+      return t < 0.5 ? lerp565(c1, c2, t * 2) : lerp565(c2, c3, (t - 0.5) * 2);
+    }
+
+    const PAL = {
+      LASH: 0x390A, SHADOW: 0x8B56, IRIS_TOP: 0x5971, IRIS_MID: 0x92B8,
+      IRIS_PALE: 0xE69E, PUPIL: 0x1866, PUPIL_GLOW: 0x69F6, BLUSH: 0xFBF7,
+      BLUSH_SOFT: 0xF5FB, BANG: 0xF55B, BANG_DEEP: 0xCBD6, BANG_LIGHT: 0xFEDE,
+      MOUTH: 0xD352, TEAR: 0xAE3D, WHITE: 0xFFFF
+    };
+    const EYE_L_CX = 38, EYE_R_CX = 90, EYE_CY = 36;
+    const Mood = { IDLE: "IDLE", HAPPY: "HAPPY", SAD: "SAD", ANGRY: "ANGRY" };
+
+    function bgFor(m) {
+      if (m === Mood.HAPPY) return 0x28C9;
+      if (m === Mood.SAD)   return 0x08C6;
+      if (m === Mood.ANGRY) return 0x3863;
+      return 0x1885;
+    }
+    function moodName(m) {
+      if (m === Mood.HAPPY) return "HAPPY";
+      if (m === Mood.SAD)   return "SAD (teary)";
+      if (m === Mood.ANGRY) return "ANGRY";
+      return "CALM";
+    }
+    function mapWorkerMood(raw) {
+      const m = String(raw || "neutral").toLowerCase();
+      if (m === "happy" || m === "tender") return Mood.HAPPY;
+      if (m === "sad") return Mood.SAD;
+      if (m === "annoyed" || m === "angry") return Mood.ANGRY;
+      return Mood.IDLE;
+    }
+
+    const canvas = document.getElementById("faceCanvas");
+    const ctx = canvas.getContext("2d");
+    let currentMood = Mood.IDLE;
+    let isBlinking = false;
+    let lastBlink = performance.now();
+    let lastTearFrame = performance.now();
+    let lastTearSpawn = performance.now();
+    let nextTearSide = -1;
+    let tearSpawnEnabled = true;
+    let animLock = false;
+    const tears = Array.from({ length: 4 }, () => ({ x: 0, y: 0, vy: 0.4, active: false, side: -1 }));
+
+    function fillRect(x, y, w, h, col565) {
+      ctx.fillStyle = c565(col565);
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+    function fillEllipse(cx, cy, rx, ry, col565) {
+      if (rx <= 0 || ry <= 0) return;
+      ctx.fillStyle = c565(col565);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    function fillCircle(cx, cy, r, col565) { fillEllipse(cx, cy, r, r, col565); }
+    function fillRoundRect(x, y, w, h, _r, col565) { fillRect(x, y, w, h, col565); }
+    function drawLine(x1, y1, x2, y2, col565) {
+      ctx.strokeStyle = c565(col565);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x1 + 0.5, y1 + 0.5);
+      ctx.lineTo(x2 + 0.5, y2 + 0.5);
+      ctx.stroke();
+    }
+    function fillTriangle(x1, y1, x2, y2, x3, y3, col565) {
+      ctx.fillStyle = c565(col565);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3);
+      ctx.closePath();
+      ctx.fill();
+    }
+    function fillEllipseGradient(cx, cy, rx, ry, c1, c2, c3) {
+      for (let dy = -ry; dy <= ry; dy++) {
+        const t = (dy + ry) / (2 * ry);
+        const f = Math.max(0, 1 - (dy * dy) / (ry * ry));
+        const half = Math.round(rx * Math.sqrt(f));
+        if (half > 0) fillRect(cx - half, cy + dy, half * 2, 1, grad3(c1, c2, c3, t));
+      }
+    }
+
+    function drawBangs() {
+      fillEllipseGradient(14, -2, 22, 16, PAL.BANG_LIGHT, PAL.BANG, PAL.BANG_DEEP);
+      fillEllipseGradient(46, -6, 24, 18, PAL.BANG_LIGHT, PAL.BANG, PAL.BANG_DEEP);
+      fillEllipseGradient(82, -6, 24, 18, PAL.BANG_LIGHT, PAL.BANG, PAL.BANG_DEEP);
+      fillEllipseGradient(114, -2, 22, 16, PAL.BANG_LIGHT, PAL.BANG, PAL.BANG_DEEP);
+      fillEllipseGradient(3, 12, 9, 22, PAL.BANG, PAL.BANG, PAL.BANG_DEEP);
+      fillEllipseGradient(125, 12, 9, 22, PAL.BANG, PAL.BANG, PAL.BANG_DEEP);
+      drawLine(30, 0, 27, 12, PAL.BANG_DEEP);
+      drawLine(62, 0, 60, 14, PAL.BANG_DEEP);
+      drawLine(96, 0, 94, 13, PAL.BANG_DEEP);
+      fillEllipse(38, 2, 12, 3, PAL.BANG_LIGHT);
+      fillEllipse(90, 2, 12, 3, PAL.BANG_LIGHT);
+    }
+
+    function drawAnimeEye(cx, mirror, droop, watery) {
+      const cy = EYE_CY, side = mirror ? 1 : -1;
+      fillEllipse(cx, cy - 15, 20, 8, PAL.SHADOW);
+      fillEllipse(cx, cy, 21, 22, PAL.LASH);
+      fillEllipse(cx, cy + 2, 19, 19, PAL.WHITE);
+      const icy = cy + 2 + droop, iry = Math.max(4, 19 - droop);
+      fillEllipseGradient(cx, icy, 17, iry, PAL.IRIS_TOP, PAL.IRIS_MID, PAL.IRIS_PALE);
+      fillEllipse(cx, icy + 3, 10, Math.max(2, iry - 7), PAL.PUPIL);
+      fillEllipse(cx, icy + 8, 7, 6, PAL.PUPIL_GLOW);
+      fillEllipse(cx, icy + iry - 4, 10, 3, PAL.IRIS_PALE);
+      fillCircle(cx - 7, cy - 10 + Math.floor(droop / 2), 6, PAL.WHITE);
+      fillCircle(cx + 7, cy + 9, 3, PAL.WHITE);
+      fillCircle(cx + 11, cy - 5, 2, PAL.WHITE);
+      fillCircle(cx + 2, cy - 13, 1, PAL.WHITE);
+      if (watery) fillCircle(cx - 4, cy + 14, 4, PAL.WHITE);
+      fillTriangle(cx + side * 17, cy - 12, cx + side * 24, cy - 17, cx + side * 3, cy - 8, PAL.LASH);
+      fillTriangle(cx + side * 11, cy - 17, cx + side * 17, cy - 23, cx + side * 13, cy - 14, PAL.LASH);
+      fillRoundRect(cx - 12, cy + 23, 24, 2, 1, PAL.BLUSH_SOFT);
+      if (watery) {
+        fillEllipse(cx + side * 14, cy + 20, 3, 5, PAL.TEAR);
+        fillCircle(cx + side * 14, cy + 18, 1, PAL.WHITE);
+      }
+    }
+
+    function drawClosedEye(cx, mirror, bg, happy) {
+      const cy = EYE_CY, side = mirror ? 1 : -1;
+      fillEllipse(cx, cy - 15, 20, 8, PAL.SHADOW);
+      fillEllipse(cx, cy, 21, 22, PAL.LASH);
+      fillEllipse(cx, cy + 3, 19, 18, bg);
+      if (happy) {
+        fillEllipse(cx, cy + 1, 16, 8, PAL.LASH);
+        fillEllipse(cx, cy - 2, 14, 7, bg);
+      } else {
+        fillEllipse(cx, cy + 7, 14, 2, PAL.LASH);
+      }
+      fillTriangle(cx + side * 11, cy + 3, cx + side * 18, cy - 1, cx + side * 10, cy + 8, PAL.LASH);
+      fillRoundRect(cx - 12, cy + 23, 24, 2, 1, PAL.BLUSH_SOFT);
+    }
+
+    function drawFurrowedBrow(cx, mirror, furrow) {
+      const cy = EYE_CY, side = mirror ? 1 : -1;
+      const outerX = cx + side * 18, outerY = cy - 22 + Math.round(furrow * 6);
+      const innerX = cx - side * 14 + Math.round(furrow * side * 2), innerY = cy - 18 + Math.round(furrow * 12);
+      fillTriangle(outerX, outerY, innerX, innerY, outerX, outerY + 4, PAL.LASH);
+      fillTriangle(outerX, outerY + 4, innerX, innerY, innerX, innerY + 4, PAL.LASH);
+    }
+
+    function drawAngryEyeFramed(cx, mirror, furrow, bg) {
+      const cy = EYE_CY, side = mirror ? 1 : -1;
+      const eyeRY = Math.max(8, 18 - Math.round(furrow * 6));
+      fillEllipse(cx, cy - 14, 20, 7, PAL.SHADOW);
+      fillEllipse(cx, cy + 4, 21, eyeRY + 4, PAL.LASH);
+      fillEllipse(cx, cy + 6, 19, eyeRY, bg);
+      fillEllipse(cx, cy + 7, 18, Math.max(2, eyeRY - 2), PAL.WHITE);
+      fillEllipseGradient(cx, cy + 8, 15, Math.max(2, eyeRY - 6), PAL.IRIS_TOP, PAL.IRIS_MID, PAL.IRIS_PALE);
+      fillEllipse(cx, cy + 9, 7, Math.max(2, eyeRY - 8), PAL.PUPIL);
+      fillCircle(cx - 7, cy - 1, 4, PAL.WHITE);
+      fillRoundRect(cx - 10, cy + 24, 20, 2, 1, PAL.BLUSH_SOFT);
+      drawFurrowedBrow(cx, mirror, furrow);
+    }
+
+    function drawBlush(strong) {
+      const c = strong ? PAL.BLUSH : PAL.BLUSH_SOFT;
+      for (let i = 0; i < 3; i++) {
+        const x = 14 + i * 6;
+        drawLine(x, 56, x + 5, 62, c);
+        drawLine(113 - i * 6, 56, 108 - i * 6, 62, c);
+      }
+    }
+
+    function drawMouth(m, bg) {
+      if (m === Mood.HAPPY) {
+        fillEllipse(64, 59, 8, 6, PAL.MOUTH);
+        fillEllipse(64, 55, 8, 6, bg);
+      } else if (m === Mood.SAD || m === Mood.ANGRY) {
+        fillRoundRect(58, 62, 12, 2, 1, PAL.MOUTH);
+      } else {
+        fillRoundRect(58, 60, 12, 2, 1, PAL.MOUTH);
+      }
+    }
+
+    function spawnTear(side) {
+      const t = tears.find((d) => !d.active);
+      if (!t) return;
+      t.side = side;
+      t.x = (side < 0 ? EYE_L_CX : EYE_R_CX) + side * 14;
+      t.y = EYE_CY + 18;
+      t.vy = 0.4;
+      t.active = true;
+    }
+    function anyTearActive() { return tears.some((d) => d.active); }
+    function clearAllTears() { tears.forEach((d) => { d.active = false; }); }
+    function updateTears(now) {
+      for (const t of tears) {
+        if (!t.active) continue;
+        t.vy += 0.06; t.y += t.vy; t.x += t.side * 0.05;
+        if (t.y > 68) t.active = false;
+      }
+      if (tearSpawnEnabled && currentMood === Mood.SAD && now - lastTearSpawn > 650) {
+        spawnTear(nextTearSide); nextTearSide = -nextTearSide; lastTearSpawn = now;
+      }
+    }
+    function drawTears() {
+      for (const t of tears) {
+        if (!t.active) continue;
+        fillEllipse(t.x, t.y, 2, 4, PAL.TEAR);
+        fillCircle(t.x, t.y - 2, 1, PAL.WHITE);
+      }
+    }
+
+    function drawFrame(mood, bg, blink) {
+      fillRect(0, 0, 128, 70, bg);
+      drawBangs();
+      if (mood === Mood.IDLE) {
+        if (blink) { drawClosedEye(EYE_L_CX, false, bg, false); drawClosedEye(EYE_R_CX, true, bg, false); }
+        else       { drawAnimeEye(EYE_L_CX, false, 0, false);    drawAnimeEye(EYE_R_CX, true, 0, false); }
+      } else if (mood === Mood.HAPPY) {
+        drawClosedEye(EYE_L_CX, false, bg, true);
+        drawClosedEye(EYE_R_CX, true, bg, true);
+      } else if (mood === Mood.SAD) {
+        drawAnimeEye(EYE_L_CX, false, 4, true);
+        drawAnimeEye(EYE_R_CX, true, 4, true);
+      } else {
+        drawAngryEyeFramed(EYE_L_CX, false, 1, bg);
+        drawAngryEyeFramed(EYE_R_CX, true, 1, bg);
+      }
+      drawBlush(mood === Mood.HAPPY || mood === Mood.ANGRY);
+      drawMouth(mood, bg);
+      if (mood === Mood.SAD || anyTearActive()) drawTears();
+    }
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    async function transitionFace(newMood) {
+      if (newMood === currentMood || animLock) return;
+      animLock = true;
+      const oldMood = currentMood;
+      const fromBg = bgFor(oldMood), toBg = bgFor(newMood);
+      if (newMood === Mood.SAD) { tearSpawnEnabled = true; spawnTear(-1); spawnTear(1); }
+      if (newMood === Mood.HAPPY) clearAllTears();
+      for (let i = 1; i <= 6; i++) {
+        drawFrame(i < 3 ? oldMood : newMood, lerp565(fromBg, toBg, i / 6), i === 3);
+        await sleep(60);
+      }
+      currentMood = newMood;
+      animLock = false;
+      drawFrame(currentMood, bgFor(currentMood), false);
+    }
+
+    function tick(now) {
+      if (!animLock) {
+        if ((currentMood === Mood.SAD || anyTearActive()) && now - lastTearFrame > 80) {
+          lastTearFrame = now; updateTears(now);
+        }
+        if (currentMood === Mood.IDLE) {
+          if (!isBlinking && now - lastBlink > 3500) { isBlinking = true; lastBlink = now; }
+          else if (isBlinking && now - lastBlink > 150) { isBlinking = false; lastBlink = now; }
+        } else {
+          isBlinking = false;
+        }
+        drawFrame(currentMood, bgFor(currentMood), isBlinking);
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    // Chat + Worker + Web Serial
     const moodLabel = document.getElementById("moodLabel");
     const statusLabel = document.getElementById("statusLabel");
     const log = document.getElementById("log");
     const workerInput = document.getElementById("workerUrl");
     const msgInput = document.getElementById("msgInput");
     let serialWriter = null;
-
-    function setMood(mood = "neutral") {
-      stage.className = `stage mood-${mood}`;
-      moodLabel.textContent = `mood: ${mood}`;
-    }
 
     function addMsg(role, text) {
       const div = document.createElement("div");
@@ -121,20 +383,9 @@
       }
     }
 
-    async function sendToEsp32(mood) {
-      if (!serialWriter) return;
-      try {
-        await serialWriter.write(new TextEncoder().encode(`MOOD:${mood}\n`));
-      } catch {}
-    }
-
     document.getElementById("checkBtn").addEventListener("click", checkStatus);
-
     document.getElementById("serialBtn").addEventListener("click", async () => {
-      if (!("serial" in navigator)) {
-        addMsg("athena", "Web Serial needs Chrome or Edge on desktop.");
-        return;
-      }
+      if (!("serial" in navigator)) return addMsg("athena", "Web Serial needs Chrome or Edge on desktop.");
       const port = await navigator.serial.requestPort();
       await port.open({ baudRate: 115200 });
       serialWriter = port.writable.getWriter();
@@ -147,8 +398,6 @@
       if (!text) return;
       msgInput.value = "";
       addMsg("user", text);
-      setMood("focused");
-
       const base = workerInput.value.trim().replace(/\/+$/, "");
       try {
         const res = await fetch(`${base}/chat`, {
@@ -157,17 +406,22 @@
           body: JSON.stringify({ message: text }),
         });
         const data = await res.json();
-        const mood = data.mood || "neutral";
-        setMood(mood);
+        const rawMood = data.mood || "neutral";
+        const mapped = mapWorkerMood(rawMood);
+        moodLabel.textContent = `mood: ${moodName(mapped)} (${rawMood})`;
+        await transitionFace(mapped);
         addMsg("athena", data.reply || "(no reply)");
-        await sendToEsp32(mood);
+        if (serialWriter) {
+          await serialWriter.write(new TextEncoder().encode(`MOOD:${mapped}\n`));
+        }
       } catch (err) {
-        setMood("annoyed");
+        moodLabel.textContent = "mood: ANGRY (error)";
+        await transitionFace(Mood.ANGRY);
         addMsg("athena", `Couldn't reach the cloud brain: ${err.message}`);
       }
     });
 
-    addMsg("athena", "Hey. Check my tunnel status up top, then tell me what you're building.");
+    addMsg("athena", "Violet edition loaded. Check my tunnel status above and talk to me.");
     checkStatus();
   </script>
 </body>
