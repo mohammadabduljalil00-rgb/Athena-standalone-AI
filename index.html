@@ -1,596 +1,480 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ATHENA · Cloud Console (Violet Edition)</title>
-  <style>
-    :root {
-      --bg: #070510;
-      --panel: #100b21;
-      --panel-2: #17102f;
-      --border: #2e2058;
-      --text: #f3efff;
-      --muted: #a495cf;
-      --violet: #a855f7;
-      --violet-bright: #d8b4fe;
-      --violet-deep: #581c87;
-      --good: #34d399;
-      --bad: #fb7185;
-      --glow: rgba(168, 85, 247, 0.35);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATHENA · Cloud Console (Violet Edition)</title>
+<style>
+:root {
+  --bg:#070510;--panel:#100b21;--panel-2:#17102f;
+  --border:#2e2058;--text:#f3efff;--muted:#a495cf;
+  --violet:#a855f7;--violet-bright:#d8b4fe;
+  --violet-deep:#581c87;--good:#34d399;--bad:#fb7185;
+  --glow:rgba(168,85,247,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  background:radial-gradient(circle at 20% 10%,#1d113f 0%,var(--bg) 55%);
+  color:var(--text);min-height:100vh;display:grid;
+  grid-template-columns:370px 1fr
+}
+@media(max-width:900px){body{grid-template-columns:1fr}}
+.sidebar{
+  background:rgba(16,11,33,.94);border-right:1px solid var(--border);
+  padding:18px;display:flex;flex-direction:column;gap:14px
+}
+.brand{display:flex;align-items:center;justify-content:space-between}
+.brand h1{font-size:1rem;letter-spacing:.14em;color:var(--violet-bright)}
+.pill{
+  font-size:.7rem;padding:4px 10px;border-radius:999px;
+  border:1px solid var(--border);background:var(--panel-2);
+  color:var(--muted);letter-spacing:.06em;text-transform:uppercase
+}
+.pill.online{border-color:var(--good);color:var(--good)}
+.pill.error{border-color:var(--bad);color:var(--bad)}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at 20% 10%, #1d113f 0%, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: 370px 1fr;
-    }
-
-    @media (max-width: 900px) {
-      body { grid-template-columns: 1fr; }
-    }
-
-    .sidebar {
-      background: rgba(16, 11, 33, 0.94);
-      border-right: 1px solid var(--border);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand h1 {
-      font-size: 1rem;
-      letter-spacing: 0.14em;
-      color: var(--violet-bright);
-    }
-    .pill {
-      font-size: 0.7rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--muted);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-    .pill.online { border-color: var(--good); color: var(--good); }
-    .pill.error { border-color: var(--bad); color: var(--bad); }
-
-    /* SINGLE-IMAGE MOOD STAGE */
-    .face-stage {
-      position: relative;
-      height: 176px;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      background: #fbeefe;
-      overflow: hidden;
-      box-shadow: 0 0 32px var(--glow);
-      transition: box-shadow 0.35s ease, border-color 0.35s ease;
-    }
-
-    .face-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 50% 45%;
-      display: block;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
-    }
-
-    .mood-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-
-    .mood-layer {
-      opacity: 0;
-      transition: opacity 0.28s ease;
-    }
-
-    /* IDLE / NEUTRAL */
-    .face-stage[data-mood="neutral"] {
-      --glow: rgba(168, 85, 247, 0.35);
-      border-color: var(--border);
-    }
-    .face-stage[data-mood="neutral"] .face-img {
-      filter: none;
-      transform: scale(1);
-    }
-
-    /* HAPPY */
-    .face-stage[data-mood="happy"] {
-      --glow: rgba(232, 121, 249, 0.65);
-      border-color: #e879f9;
-    }
-    .face-stage[data-mood="happy"] .face-img {
-      filter: brightness(1.08) saturate(1.22) contrast(1.03);
-      transform: scale(1.04) translateY(-3px);
-    }
-    .face-stage[data-mood="happy"] .layer-happy { opacity: 1; }
-
-    /* FIERCE / ANNOYED */
-    .face-stage[data-mood="annoyed"] {
-      --glow: rgba(244, 63, 94, 0.55);
-      border-color: #fb7185;
-    }
-    .face-stage[data-mood="annoyed"] .face-img {
-      filter: contrast(1.18) saturate(1.3) hue-rotate(-18deg) brightness(0.92);
-      transform: scale(1.08) translateY(2px);
-    }
-    .face-stage[data-mood="annoyed"] .layer-fierce { opacity: 1; }
-
-    /* SAD */
-    .face-stage[data-mood="sad"] {
-      --glow: rgba(129, 140, 248, 0.45);
-      border-color: #818cf8;
-    }
-    .face-stage[data-mood="sad"] .face-img {
-      filter: saturate(0.62) brightness(0.84) hue-rotate(16deg);
-      transform: scale(1.02) translateY(5px);
-    }
-    .face-stage[data-mood="sad"] .layer-sad { opacity: 1; }
-
-    /* THINKING */
-    .face-stage[data-mood="thinking"] {
-      --glow: rgba(192, 132, 252, 0.52);
-      border-color: #c084fc;
-    }
-    .face-stage[data-mood="thinking"] .face-img {
-      filter: contrast(1.06) brightness(0.98);
-      animation: thinkPan 2.4s infinite ease-in-out;
-    }
-    .face-stage[data-mood="thinking"] .layer-thinking { opacity: 1; }
-
-    /* BLINK */
-    .face-stage.blinking .layer-blink { opacity: 1; }
-
-    .tear-anim {
-      animation: tearDrop 1.8s infinite ease-in;
-    }
-    @keyframes tearDrop {
-      0% { transform: translateY(0); opacity: 0; }
-      20% { opacity: 0.92; }
-      100% { transform: translateY(48px); opacity: 0; }
-    }
-    @keyframes thinkPan {
-      0%, 100% { transform: scale(1.05) translate(-4px, -2px); }
-      50% { transform: scale(1.05) translate(4px, -2px); }
-    }
-
-    .mood-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .mood-btn {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 6px 4px;
-      border-radius: 10px;
-      font-size: 0.72rem;
-      cursor: pointer;
-    }
-    .mood-btn:hover, .mood-btn.active {
-      background: var(--violet-deep);
-      border-color: var(--violet);
-      color: var(--text);
-    }
-
-    .card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .card label {
-      font-size: 0.7rem;
-      color: var(--muted);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-    .card input {
-      width: 100%;
-      background: #0b0718;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--text);
-      padding: 8px 10px;
-      font-size: 0.84rem;
-      outline: none;
-    }
-    .card input:focus { border-color: var(--violet); }
-
-    .btn-row { display: flex; gap: 8px; }
-    .btn {
-      flex: 1;
-      border: 1px solid var(--violet);
-      background: linear-gradient(135deg, #7e22ce, #581c87);
-      color: white;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.8rem;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .btn.secondary {
-      background: transparent;
-      border-color: var(--border);
-      color: var(--muted);
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      font-size: 0.76rem;
-    }
-    .stat-box {
-      background: #0b0718;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-    }
-    .stat-box span {
-      display: block;
-      color: var(--muted);
-      font-size: 0.66rem;
-      margin-bottom: 2px;
-    }
-
-    .main {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-    }
-    .topbar {
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(16, 11, 33, 0.75);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-    .chat-log {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .msg {
-      max-width: 78%;
-      padding: 12px 15px;
-      border-radius: 16px;
-      line-height: 1.48;
-      font-size: 0.93rem;
-      white-space: pre-wrap;
-    }
-    .msg.user {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #6b21a8, #4c1d95);
-      border: 1px solid #9333ea;
-    }
-    .msg.athena {
-      align-self: flex-start;
-      background: var(--panel);
-      border: 1px solid var(--border);
-    }
-    .msg-meta {
-      font-size: 0.7rem;
-      color: var(--violet-bright);
-      letter-spacing: 0.08em;
-      margin-bottom: 5px;
-      text-transform: uppercase;
-    }
-    .composer {
-      padding: 14px 20px;
-      border-top: 1px solid var(--border);
-      background: rgba(16, 11, 33, 0.9);
-      display: flex;
-      gap: 10px;
-    }
-    .composer textarea {
-      flex: 1;
-      resize: none;
-      height: 54px;
-      background: #0b0718;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      color: var(--text);
-      padding: 10px 12px;
-      font-size: 0.92rem;
-      font-family: inherit;
-      outline: none;
-    }
-    .send-btn {
-      width: 110px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #a855f7, #6b21a8);
-      color: white;
-      font-weight: 700;
-      cursor: pointer;
-    }
-  </style>
+/* ATHENA ANIME FACE DISPLAY */
+.face-stage{
+  position:relative;height:286px;border-radius:18px;
+  border:1px solid var(--border);background:#f7f3ff;
+  overflow:hidden;isolation:isolate;
+  box-shadow:0 0 32px var(--glow);
+  transition:box-shadow .8s ease,border-color .8s ease
+}
+.face-img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center 44%;
+  display:block;opacity:0;transform:scale(1.075);
+  filter:blur(3px) brightness(.92);
+  transition:opacity .85s cubic-bezier(.22,1,.36,1),
+  transform 1.25s cubic-bezier(.16,1,.3,1),filter .85s ease;
+  will-change:opacity,transform,filter
+}
+.face-img.is-active{
+  opacity:1;transform:scale(1.015);filter:none;z-index:2
+}
+.face-stage::after{
+  content:"";position:absolute;inset:0;z-index:3;
+  pointer-events:none;
+  background:linear-gradient(135deg,rgba(22,8,48,.08),transparent 38%,rgba(22,8,48,.12));
+  opacity:.45;transition:opacity .8s ease
+}
+.face-stage[data-mood="neutral"]{--glow:rgba(168,85,247,.30);border-color:var(--border)}
+.face-stage[data-mood="happy"]{--glow:rgba(192,132,252,.55);border-color:#c084fc}
+.face-stage[data-mood="annoyed"]{--glow:rgba(244,63,94,.48);border-color:#fb7185}
+.face-stage[data-mood="sad"]{--glow:rgba(96,125,255,.55);border-color:#818cf8}
+.face-stage[data-mood="thinking"]{--glow:rgba(168,85,247,.48);border-color:#c084fc}
+.face-stage[data-mood="warm"]{--glow:rgba(216,180,254,.48);border-color:#d8b4fe}
+.face-stage[data-mood="sad"]::after{
+  background:linear-gradient(135deg,rgba(46,58,130,.16),transparent 50%,rgba(74,78,160,.16));
+  opacity:.7
+}
+.face-stage[data-mood="annoyed"]::after{
+  background:linear-gradient(135deg,rgba(120,20,55,.18),transparent 55%,rgba(120,20,55,.12));
+  opacity:.75
+}
+.face-stage[data-mood="thinking"] .face-img.is-active{animation:athenaThink 5s ease-in-out infinite}
+.face-stage.mood-enter{animation:moodCinematic .9s ease both}
+@keyframes athenaThink{
+  0%,100%{transform:scale(1.015) translateX(-2px)}
+  50%{transform:scale(1.045) translateX(2px)}
+}
+@keyframes moodCinematic{
+  0%{filter:brightness(.78)}
+  45%{filter:brightness(1.08)}
+  100%{filter:brightness(1)}
+}
+.mood-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mood-btn{
+  background:var(--panel-2);border:1px solid var(--border);
+  color:var(--muted);padding:6px 4px;border-radius:10px;
+  font-size:.72rem;cursor:pointer
+}
+.mood-btn:hover,.mood-btn.active{
+  background:var(--violet-deep);border-color:var(--violet);color:var(--text)
+}
+.card{
+  background:var(--panel-2);border:1px solid var(--border);
+  border-radius:14px;padding:12px;display:flex;
+  flex-direction:column;gap:8px
+}
+.card label{
+  font-size:.7rem;color:var(--muted);
+  letter-spacing:.05em;text-transform:uppercase
+}
+.card input{
+  width:100%;background:#0b0718;border:1px solid var(--border);
+  border-radius:8px;color:var(--text);padding:8px 10px;
+  font-size:.84rem;outline:none
+}
+.card input:focus{border-color:var(--violet)}
+.btn-row{display:flex;gap:8px}
+.btn{
+  flex:1;border:1px solid var(--violet);
+  background:linear-gradient(135deg,#7e22ce,#581c87);
+  color:white;border-radius:8px;padding:8px 10px;
+  font-size:.8rem;cursor:pointer;font-weight:600
+}
+.btn.secondary{
+  background:transparent;border-color:var(--border);color:var(--muted)
+}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.76rem}
+.stat-box{
+  background:#0b0718;border:1px solid var(--border);
+  border-radius:8px;padding:8px
+}
+.stat-box span{
+  display:block;color:var(--muted);font-size:.66rem;margin-bottom:2px
+}
+.main{display:flex;flex-direction:column;height:100vh;min-width:0}
+.topbar{
+  padding:14px 20px;border-bottom:1px solid var(--border);
+  background:rgba(16,11,33,.75);display:flex;
+  justify-content:space-between;align-items:center;
+  font-size:.82rem;color:var(--muted);gap:12px
+}
+.chat-log{
+  flex:1;overflow-y:auto;padding:20px;display:flex;
+  flex-direction:column;gap:14px
+}
+.msg{
+  max-width:78%;padding:12px 15px;border-radius:16px;
+  line-height:1.48;font-size:.93rem;white-space:pre-wrap;
+  overflow-wrap:anywhere
+}
+.msg.user{
+  align-self:flex-end;background:linear-gradient(135deg,#6b21a8,#4c1d95);
+  border:1px solid #9333ea
+}
+.msg.athena{
+  align-self:flex-start;background:var(--panel);border:1px solid var(--border)
+}
+.msg-meta{
+  font-size:.7rem;color:var(--violet-bright);
+  letter-spacing:.08em;margin-bottom:5px;text-transform:uppercase
+}
+.composer{
+  padding:14px 20px;border-top:1px solid var(--border);
+  background:rgba(16,11,33,.9);display:flex;gap:10px
+}
+.composer textarea{
+  flex:1;resize:none;height:54px;background:#0b0718;
+  border:1px solid var(--border);border-radius:12px;
+  color:var(--text);padding:10px 12px;font-size:.92rem;
+  font-family:inherit;outline:none;min-width:0
+}
+.send-btn{
+  width:110px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,#a855f7,#6b21a8);
+  color:white;font-weight:700;cursor:pointer
+}
+.send-btn:disabled{opacity:.55;cursor:wait}
+@media(max-width:900px){
+  .main{height:75vh;min-height:520px}
+  .face-stage{height:300px}
+  .topbar{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">
-      <h1>ATHENA · VIOLET</h1>
-      <span id="connPill" class="pill">OFFLINE</span>
+<aside class="sidebar">
+  <div class="brand">
+    <h1>ATHENA · VIOLET</h1>
+    <span id="connPill" class="pill">OFFLINE</span>
+  </div>
+
+  <div id="faceStage" class="face-stage" data-mood="neutral"
+       aria-label="Athena animated expression display">
+    <img class="face-img is-active" data-face="neutral"
+         src="faces/athena-neutral.webp" alt="Athena — idle expression">
+    <img class="face-img" data-face="happy"
+         src="faces/athena-happy.webp" alt="Athena — smiling expression">
+    <img class="face-img" data-face="annoyed"
+         src="faces/athena-fierce.webp" alt="Athena — fierce expression">
+    <img class="face-img" data-face="sad"
+         src="faces/athena-sad.webp" alt="Athena — crying expression">
+    <img class="face-img" data-face="thinking"
+         src="faces/athena-thinking.webp" alt="Athena — thinking expression">
+    <img class="face-img" data-face="warm"
+         src="faces/athena-warm.webp" alt="Athena — warm sisterly expression">
+  </div>
+
+  <div class="mood-bar">
+    <button class="mood-btn active" data-mood-button="neutral" onclick="setMood('neutral')">IDLE</button>
+    <button class="mood-btn" data-mood-button="happy" onclick="setMood('happy')">HAPPY</button>
+    <button class="mood-btn" data-mood-button="annoyed" onclick="setMood('annoyed')">FIERCE</button>
+    <button class="mood-btn" data-mood-button="sad" onclick="setMood('sad')">SAD · CRYING</button>
+    <button class="mood-btn" data-mood-button="thinking" onclick="setMood('thinking')">THINKING</button>
+    <button class="mood-btn" data-mood-button="warm" onclick="setMood('warm')">SISTERLY</button>
+  </div>
+
+  <div class="card">
+    <label>Cloudflare Worker Relay URL</label>
+    <input id="workerUrl" placeholder="https://YOUR-WORKER.workers.dev">
+    <label>Relay Token / X-Athena-Key (Optional)</label>
+    <input id="authToken" type="password" placeholder="Leave blank if unset">
+    <div class="btn-row">
+      <button class="btn" onclick="checkStatus()">Connect</button>
+      <button class="btn secondary" onclick="resetModelPin()">Reset Model</button>
     </div>
+  </div>
 
-    <!-- Single image + mood layers -->
-    <div id="faceStage" class="face-stage" data-mood="neutral">
-      <img
-        id="athenaImg"
-        class="face-img"
-        src="Screenshot 2026-11-14 075529.png"
-        alt="Athena"
-      />
+  <div class="stats">
+    <div class="stat-box"><span>ACTIVE MODEL</span><strong id="statModel">—</strong></div>
+    <div class="stat-box"><span>RECORDED TURNS</span><strong id="statTurns">0</strong></div>
+    <div class="stat-box"><span>KV WRITE</span><strong id="statKV">—</strong></div>
+    <div class="stat-box"><span>GRAVITY LOCK</span><strong id="statGravity">OFF</strong></div>
+  </div>
+</aside>
 
-      <svg class="mood-svg" viewBox="0 0 360 176" preserveAspectRatio="none">
-        <!-- HAPPY: warm blush + sparkle accents -->
-        <g class="mood-layer layer-happy">
-          <ellipse cx="92" cy="138" rx="34" ry="12" fill="#f472b6" opacity="0.28" />
-          <ellipse cx="268" cy="138" rx="34" ry="12" fill="#f472b6" opacity="0.28" />
-          <circle cx="52" cy="52" r="4" fill="#fff" opacity="0.85" />
-          <circle cx="308" cy="48" r="3.5" fill="#fff" opacity="0.85" />
-        </g>
+<main class="main">
+  <div class="topbar">
+    <span id="moodLabel">ATHENA · IDLE</span>
+    <span id="latencyLabel">Relay: not connected</span>
+  </div>
+  <div id="chatLog" class="chat-log"></div>
+  <div class="composer">
+    <textarea id="msgInput" placeholder="Speak to Athena... (Enter to send, Shift+Enter for newline)"></textarea>
+    <button id="sendBtn" class="send-btn" onclick="sendMessage()">Send</button>
+  </div>
+</main>
 
-        <!-- FIERCE: crimson edge vignette + sharp brow slashes -->
-        <g class="mood-layer layer-fierce">
-          <rect width="360" height="176" fill="rgba(190,18,60,0.16)" />
-          <line x1="65" y1="34" x2="132" y2="54" stroke="#361422" stroke-width="6" stroke-linecap="round" opacity="0.85" />
-          <line x1="295" y1="34" x2="228" y2="54" stroke="#361422" stroke-width="6" stroke-linecap="round" opacity="0.85" />
-        </g>
+<script>
+const DEFAULT_RELAY_URL = "https://YOUR-WORKER.workers.dev";
 
-        <!-- SAD: cool indigo wash + animated tear streaks -->
-        <g class="mood-layer layer-sad">
-          <rect width="360" height="176" fill="rgba(79,70,229,0.16)" />
-          <g class="tear-anim">
-            <ellipse cx="96" cy="116" rx="4.5" ry="9" fill="#93c5fd" opacity="0.9" />
-            <ellipse cx="264" cy="116" rx="4.5" ry="9" fill="#93c5fd" opacity="0.9" />
-          </g>
-        </g>
+const workerUrlEl = document.getElementById("workerUrl");
+const authTokenEl = document.getElementById("authToken");
+const connPill = document.getElementById("connPill");
+const faceStage = document.getElementById("faceStage");
+const moodLabel = document.getElementById("moodLabel");
+const latencyLabel = document.getElementById("latencyLabel");
+const chatLog = document.getElementById("chatLog");
+const msgInput = document.getElementById("msgInput");
+const sendBtn = document.getElementById("sendBtn");
 
-        <!-- THINKING: subtle violet scan bar -->
-        <g class="mood-layer layer-thinking">
-          <rect x="0" y="166" width="360" height="10" fill="rgba(192,132,252,0.35)" />
-        </g>
+function normalizeRelayUrl(raw) {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return DEFAULT_RELAY_URL;
+  const withScheme = /^https?:\/\//i.test(trimmed)
+    ? trimmed : `https://${trimmed}`;
+  return withScheme.replace(/\/+$/, "");
+}
 
-        <!-- BLINK: pastel lavender eyelid sweep -->
-        <g class="mood-layer layer-blink">
-          <rect width="360" height="176" fill="rgba(235,198,248,0.92)" />
-          <line x1="30" y1="92" x2="155" y2="92" stroke="#361a26" stroke-width="6" stroke-linecap="round" />
-          <line x1="205" y1="92" x2="330" y2="92" stroke="#361a26" stroke-width="6" stroke-linecap="round" />
-        </g>
-      </svg>
-    </div>
+workerUrlEl.value = normalizeRelayUrl(
+  localStorage.getItem("athena_worker_url") || DEFAULT_RELAY_URL
+);
+authTokenEl.value = localStorage.getItem("athena_auth_token") || "";
 
-    <div class="mood-bar">
-      <button class="mood-btn active" onclick="setMood('neutral')">IDLE</button>
-      <button class="mood-btn" onclick="setMood('happy')">HAPPY</button>
-      <button class="mood-btn" onclick="setMood('annoyed')">FIERCE</button>
-      <button class="mood-btn" onclick="setMood('sad')">SAD</button>
-    </div>
+function baseUrl() {
+  return normalizeRelayUrl(workerUrlEl.value);
+}
 
-    <div class="card">
-      <label>Cloudflare Worker Relay URL</label>
-      <input id="workerUrl" placeholder="https://athena-featherless.mohammadabduljalil00.workers.dev" />
-      <label>Relay Token / X-Athena-Key (Optional)</label>
-      <input id="authToken" type="password" placeholder="Leave blank if unset" />
-      <div class="btn-row">
-        <button class="btn" onclick="checkStatus()">Connect</button>
-        <button class="btn secondary" onclick="resetModelPin()">Reset Model</button>
-      </div>
-    </div>
+function saveConfig() {
+  const normalized = baseUrl();
+  workerUrlEl.value = normalized;
+  localStorage.setItem("athena_worker_url", normalized);
+  localStorage.setItem("athena_auth_token", authTokenEl.value.trim());
+}
 
-    <div class="stats">
-      <div class="stat-box"><span>ACTIVE MODEL</span><strong id="statModel">—</strong></div>
-      <div class="stat-box"><span>RECORDED TURNS</span><strong id="statTurns">0</strong></div>
-      <div class="stat-box"><span>KV WRITE</span><strong id="statKV">—</strong></div>
-      <div class="stat-box"><span>GRAVITY LOCK</span><strong id="statGravity">OFF</strong></div>
-    </div>
-  </aside>
+function authHeaders() {
+  const headers = {"Content-Type":"application/json"};
+  const token = authTokenEl.value.trim();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+    headers["X-Athena-Key"] = token;
+  }
+  return headers;
+}
 
-  <main class="main">
-    <div class="topbar">
-      <span id="moodLabel">ATHENA · IDLE</span>
-      <span id="latencyLabel">Relay: athena-featherless.mohammadabduljalil00.workers.dev</span>
-    </div>
-    <div id="chatLog" class="chat-log"></div>
-    <div class="composer">
-      <textarea id="msgInput" placeholder="Speak to Athena... (Enter to send, Shift+Enter for newline)"></textarea>
-      <button id="sendBtn" class="send-btn" onclick="sendMessage()">Send</button>
-    </div>
-  </main>
+function setMood(mood) {
+  const aliases = {
+    idle:"neutral",neutral:"neutral",
+    happy:"happy",cheerful:"happy",
+    fierce:"annoyed",angry:"annoyed",annoyed:"annoyed",
+    sad:"sad",crying:"sad",tearful:"sad",
+    thinking:"thinking",curious:"thinking",
+    warm:"warm",sisterly:"warm",affectionate:"warm"
+  };
 
-  <script>
-    const DEFAULT_RELAY_URL = "https://athena-featherless.mohammadabduljalil00.workers.dev";
-    const workerUrlEl = document.getElementById("workerUrl");
-    const authTokenEl = document.getElementById("authToken");
-    const connPill = document.getElementById("connPill");
-    const faceStage = document.getElementById("faceStage");
-    const moodLabel = document.getElementById("moodLabel");
-    const latencyLabel = document.getElementById("latencyLabel");
-    const chatLog = document.getElementById("chatLog");
-    const msgInput = document.getElementById("msgInput");
-    const sendBtn = document.getElementById("sendBtn");
+  const requested = String(mood || "neutral").toLowerCase();
+  const normalized = aliases[requested] || "neutral";
+  const changed = faceStage.dataset.mood !== normalized;
 
-    function normalizeRelayUrl(raw) {
-      const trimmed = String(raw || "").trim();
-      if (!trimmed) return DEFAULT_RELAY_URL;
-      const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-      return withScheme.replace(/\/+$/, "");
+  faceStage.dataset.mood = normalized;
+
+  document.querySelectorAll(".face-img").forEach(img => {
+    img.classList.toggle("is-active", img.dataset.face === normalized);
+  });
+
+  const label = normalized === "neutral" ? "IDLE"
+    : normalized === "annoyed" ? "FIERCE"
+    : normalized === "warm" ? "SISTERLY"
+    : normalized.toUpperCase();
+
+  moodLabel.textContent = `ATHENA · ${label}`;
+
+  document.querySelectorAll(".mood-btn").forEach(button => {
+    button.classList.toggle(
+      "active", button.dataset.moodButton === normalized
+    );
+  });
+
+  if (changed) {
+    faceStage.classList.remove("mood-enter");
+    void faceStage.offsetWidth;
+    faceStage.classList.add("mood-enter");
+  }
+}
+
+async function safeFetchJson(url, options = {}) {
+  const response = await fetch(url, options);
+  const raw = await response.text();
+
+  if (raw.trimStart().startsWith("<")) {
+    throw new Error(
+      `HTTP ${response.status} returned HTML instead of JSON from ${url}`
+    );
+  }
+
+  let data = {};
+  try {
+    data = raw ? JSON.parse(raw) : {};
+  } catch {
+    throw new Error(
+      `Invalid JSON (HTTP ${response.status}): ${raw.slice(0,120)}`
+    );
+  }
+
+  return {res:response,data};
+}
+
+function appendMessage(role, text, meta) {
+  const div = document.createElement("div");
+  div.className = `msg ${role}`;
+
+  if (meta) {
+    const heading = document.createElement("div");
+    heading.className = "msg-meta";
+    heading.textContent = meta;
+    div.appendChild(heading);
+  }
+
+  const body = document.createElement("div");
+  body.textContent = text;
+  div.appendChild(body);
+
+  chatLog.appendChild(div);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+async function checkStatus() {
+  saveConfig();
+  const url = baseUrl();
+
+  try {
+    const {res,data} = await safeFetchJson(
+      `${url}/status`, {headers:authHeaders()}
+    );
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}: ${data.error || "Status error"}`);
     }
 
-    workerUrlEl.value = normalizeRelayUrl(localStorage.getItem("athena_worker_url") || DEFAULT_RELAY_URL);
-    authTokenEl.value = localStorage.getItem("athena_auth_token") || "";
+    connPill.textContent = "ONLINE";
+    connPill.className = "pill online";
+    document.getElementById("statModel").textContent =
+      (data.activeModel || "—").split("/").pop();
+    document.getElementById("statTurns").textContent =
+      data.totalRecordedTurns ?? 0;
+    document.getElementById("statKV").textContent =
+      data.hasKV ? "BOUND" : "MISSING";
+    latencyLabel.textContent = `Pool: ${data.poolSize || 0} models`;
+  } catch (error) {
+    connPill.textContent = "ERROR";
+    connPill.className = "pill error";
+    latencyLabel.textContent = error.message;
+  }
+}
 
-    function baseUrl() { return normalizeRelayUrl(workerUrlEl.value); }
-    function saveConfig() {
-      const normalized = baseUrl();
-      workerUrlEl.value = normalized;
-      localStorage.setItem("athena_worker_url", normalized);
-      localStorage.setItem("athena_auth_token", authTokenEl.value.trim());
-    }
-    function authHeaders() {
-      const h = { "Content-Type": "application/json" };
-      const tok = authTokenEl.value.trim();
-      if (tok) {
-        h["Authorization"] = `Bearer ${tok}`;
-        h["X-Athena-Key"] = tok;
-      }
-      return h;
-    }
+async function resetModelPin() {
+  saveConfig();
 
-    function setMood(mood) {
-      const normalized = ["neutral", "happy", "annoyed", "sad", "thinking"].includes(mood) ? mood : "neutral";
-      faceStage.dataset.mood = normalized;
-      moodLabel.textContent = `ATHENA · ${normalized === "neutral" ? "IDLE" : normalized.toUpperCase()}`;
-      document.querySelectorAll(".mood-btn").forEach((b) => {
-        const label = b.textContent.trim().toLowerCase();
-        b.classList.toggle(
-          "active",
-          (normalized === "neutral" && label === "idle") ||
-          (normalized === "annoyed" && label === "fierce") ||
-          label === normalized
-        );
-      });
-    }
+  try {
+    await safeFetchJson(`${baseUrl()}/admin/reset-model`, {
+      method:"POST",headers:authHeaders()
+    });
+    await checkStatus();
+  } catch (error) {
+    latencyLabel.textContent = error.message;
+  }
+}
 
-    setInterval(() => {
-      if (faceStage.dataset.mood === "thinking") return;
-      faceStage.classList.add("blinking");
-      setTimeout(() => faceStage.classList.remove("blinking"), 130);
-    }, 4200);
+async function sendMessage() {
+  saveConfig();
 
-    async function safeFetchJson(url, options = {}) {
-      const res = await fetch(url, options);
-      const raw = await res.text();
-      if (raw.trimStart().startsWith("<")) {
-        throw new Error(`HTTP ${res.status} returned HTML instead of JSON from ${url}`);
-      }
-      let data = {};
-      try {
-        data = raw ? JSON.parse(raw) : {};
-      } catch {
-        throw new Error(`Invalid JSON (HTTP ${res.status}): ${raw.slice(0, 120)}`);
-      }
-      return { res, data };
-    }
+  const message = msgInput.value.trim();
+  if (!message) return;
 
-    function appendMessage(role, text, meta) {
-      const div = document.createElement("div");
-      div.className = `msg ${role}`;
-      if (meta) {
-        const m = document.createElement("div");
-        m.className = "msg-meta";
-        m.textContent = meta;
-        div.appendChild(m);
-      }
-      const body = document.createElement("div");
-      body.textContent = text;
-      div.appendChild(body);
-      chatLog.appendChild(div);
-      chatLog.scrollTop = chatLog.scrollHeight;
-    }
+  msgInput.value = "";
+  appendMessage("user", message, "ABDUL");
+  setMood("thinking");
+  sendBtn.disabled = true;
 
-    async function checkStatus() {
-      saveConfig();
-      const url = baseUrl();
-      try {
-        const { res, data } = await safeFetchJson(`${url}/status`, { headers: authHeaders() });
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.error || "Status error"}`);
-        connPill.textContent = "ONLINE";
-        connPill.className = "pill online";
-        document.getElementById("statModel").textContent = (data.activeModel || "—").split("/").pop();
-        document.getElementById("statTurns").textContent = data.totalRecordedTurns ?? 0;
-        document.getElementById("statKV").textContent = data.hasKV ? "BOUND" : "MISSING";
-        latencyLabel.textContent = `Pool: ${data.poolSize || 0} models`;
-      } catch (err) {
-        connPill.textContent = "ERROR";
-        connPill.className = "pill error";
-        latencyLabel.textContent = err.message;
-      }
-    }
-
-    async function resetModelPin() {
-      saveConfig();
-      try {
-        await safeFetchJson(`${baseUrl()}/admin/reset-model`, { method: "POST", headers: authHeaders() });
-        await checkStatus();
-      } catch (err) {
-        latencyLabel.textContent = err.message;
-      }
-    }
-
-    async function sendMessage() {
-      saveConfig();
-      const message = msgInput.value.trim();
-      if (!message) return;
-      msgInput.value = "";
-      appendMessage("user", message, "ABDUL");
-      setMood("thinking");
-      sendBtn.disabled = true;
-
-      try {
-        const { res, data } = await safeFetchJson(`${baseUrl()}/chat`, {
-          method: "POST",
-          headers: authHeaders(),
-          body: JSON.stringify({ message }),
-        });
-        if (!res.ok) {
-          setMood("annoyed");
-          appendMessage("athena", data.reply || data.error || `HTTP ${res.status}`, `ERROR · HTTP ${res.status}`);
-        } else {
-          setMood(data.mood || "neutral");
-          const modelShort = (data.model || "—").split("/").pop();
-          appendMessage("athena", data.reply || "...", `ATHENA · ${(data.mood || "idle").toUpperCase()} · ${modelShort}`);
-          document.getElementById("statModel").textContent = modelShort;
-          document.getElementById("statTurns").textContent = data.totalRecordedTurns ?? 0;
-          document.getElementById("statKV").textContent = data.kvWritten ? "OK" : "FAIL";
-          document.getElementById("statGravity").textContent = data.gravityActive ? "ON" : "OFF";
-          latencyLabel.textContent = `${data.ms || 0} ms${data.switchedFrom ? " (switched)" : ""}`;
-        }
-      } catch (err) {
-        setMood("annoyed");
-        appendMessage("athena", err.message, "SYSTEM ERROR");
-      } finally {
-        sendBtn.disabled = false;
-      }
-    }
-
-    msgInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
-      }
+  try {
+    const {res,data} = await safeFetchJson(`${baseUrl()}/chat`, {
+      method:"POST",
+      headers:authHeaders(),
+      body:JSON.stringify({message})
     });
 
-    checkStatus();
-  </script>
+    if (!res.ok) {
+      setMood("annoyed");
+      appendMessage(
+        "athena",
+        data.reply || data.error || `HTTP ${res.status}`,
+        `ERROR · HTTP ${res.status}`
+      );
+    } else {
+      setMood(data.mood || "neutral");
+
+      const modelShort = (data.model || "—").split("/").pop();
+      appendMessage(
+        "athena",
+        data.reply || "...",
+        `ATHENA · ${(data.mood || "idle").toUpperCase()} · ${modelShort}`
+      );
+
+      document.getElementById("statModel").textContent = modelShort;
+      document.getElementById("statTurns").textContent =
+        data.totalRecordedTurns ?? 0;
+      document.getElementById("statKV").textContent =
+        data.kvWritten ? "OK" : "FAIL";
+      document.getElementById("statGravity").textContent =
+        data.gravityActive ? "ON" : "OFF";
+
+      latencyLabel.textContent =
+        `${data.ms || 0} ms${data.switchedFrom ? " (switched)" : ""}`;
+    }
+  } catch (error) {
+    setMood("annoyed");
+    appendMessage("athena", error.message, "SYSTEM ERROR");
+  } finally {
+    sendBtn.disabled = false;
+  }
+}
+
+msgInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+checkStatus();
+</script>
 </body>
 </html>
