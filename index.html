@@ -67,7 +67,7 @@
     .pill.online { border-color: var(--good); color: var(--good); }
     .pill.error { border-color: var(--bad); color: var(--bad); }
 
-    /* ATHENA MOOD DISPLAY — artwork intentionally omitted */
+    /* Face artwork intentionally omitted; mood transitions remain. */
     .face-stage {
       position: relative;
       height: 286px;
@@ -291,7 +291,6 @@
       <span id="connPill" class="pill">OFFLINE</span>
     </div>
 
-    <!-- Face artwork omitted; mood controls and live console remain functional. -->
     <div id="faceStage" class="face-stage" data-mood="neutral" aria-label="Athena mood display">
       <div class="face-placeholder">ATHENA</div>
     </div>
@@ -324,7 +323,7 @@
 
     <div class="card">
       <label>Cloudflare Worker Relay URL</label>
-      <input id="workerUrl" placeholder="https://athena-featherless.mohammadabduljalil00.workers.dev" />
+      <input id="workerUrl" placeholder="https://YOUR-GEMINI-WORKER.workers.dev" />
       <label>Relay Token / X-Athena-Key (Optional)</label>
       <input id="authToken" type="password" placeholder="Leave blank if unset" />
       <div class="btn-row">
@@ -344,7 +343,7 @@
   <main class="main">
     <div class="topbar">
       <span id="moodLabel">ATHENA · IDLE</span>
-      <span id="latencyLabel">Relay: athena-featherless.mohammadabduljalil00.workers.dev</span>
+      <span id="latencyLabel">Relay: not connected</span>
     </div>
     <div id="chatLog" class="chat-log"></div>
     <div class="composer">
@@ -354,7 +353,7 @@
   </main>
 
   <script>
-    const DEFAULT_RELAY_URL = "https://athena-featherless.mohammadabduljalil00.workers.dev";
+    const DEFAULT_RELAY_URL = "";
     const workerUrlEl = document.getElementById("workerUrl");
     const authTokenEl = document.getElementById("authToken");
     const connPill = document.getElementById("connPill");
@@ -459,6 +458,10 @@
         async function startVision() {
       if (visionStream) return;
       saveConfig();
+      if (!baseUrl()) {
+        visionStatus.textContent = "Enter your Gemini Worker URL first.";
+        return;
+      }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         visionStatus.textContent = "Camera unavailable. Open this page over HTTPS in desktop Chrome or Edge.";
         return;
@@ -549,6 +552,12 @@
 
     async function checkStatus() {
       saveConfig();
+      if (!baseUrl()) {
+        connPill.textContent = "SET URL";
+        connPill.className = "pill";
+        latencyLabel.textContent = "Enter your Gemini Worker URL";
+        return;
+      }
       const url = baseUrl();
       try {
         const { res, data } = await safeFetchJson(`${url}/status`, { headers: authHeaders() });
@@ -580,6 +589,10 @@
       saveConfig();
       const message = msgInput.value.trim();
       if (!message) return;
+      if (!baseUrl()) {
+        appendMessage("athena", "Enter your Gemini Worker URL in the sidebar first.", "CONNECTION REQUIRED");
+        return;
+      }
       msgInput.value = "";
       appendMessage("user", message, "ABDUL");
       setMood("thinking");
